@@ -38,7 +38,7 @@ function PaginationBtn({pageCount, currentPage , setCurrentPage}) {
             {/*<!-- ! -------------------- Other Btn -------------------- ! -->*/}
             <div dir="ltr" className="flex items-center gap-x-2">
                 {Array.from({ length: pageCount }, (_, index) => (
-                    <button onClick={(event) => changeCurrentPageHandler(event , index+1)} key={index + '01'} type="button" className={`size-10 rounded-md font-YekanBakh-Bold transition-all ${currentPage === index + 1  ? 'bg-biscay-700 text-white' : 'bg-white dark:bg-dark-930 text-biscay-700 dark:text-white border border-gray-210 dark:border-gray-360/20 hover:bg-biscay-700 hover:text-white'} cursor-pointer`}>
+                    <button onClick={(event) => changeCurrentPageHandler(event , index+1)} key={index + '01'} type="button" className={`size-10 rounded-md font-YekanBakh-Bold transition-all ${currentPage === index + 1  ? 'bg-biscay-700 text-white' : 'bg-white dark:bg-dark-930 text-biscay-700 dark:text-white hover:bg-biscay-700 hover:text-white'} border border-gray-210 dark:border-gray-360/20 cursor-pointer outline-none`}>
                         {index + 1}
                     </button>
                 ))}

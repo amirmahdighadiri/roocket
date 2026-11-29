@@ -16,9 +16,8 @@ import {AppContext} from "../../Context/AppContext.jsx";
 import useTitle from "../../Hooks/useTitle/useTitle.jsx";
 import CommentEditor from "../../Components/CommentEditor/CommentEditor.jsx";
 import {addUserCartToServer, getUserCartsFromServer} from "../../Redux/Store/Carts.jsx";
-import Notification from "../../Components/Notification/Notification.jsx";
 import CoursePageLoader from "../../Components/Loader/PageSkeleton/CoursePageLoader.jsx";
-import {getCommentsFromServer} from "../../Redux/Store/Comments.jsx";
+import {getCourseCommentsFromServer} from "../../Redux/Store/Comments.jsx";
 import {addEnrollmentToServer, getEnrollmentsFromServer} from "../../Redux/Store/Enrollments.jsx";
 
 
@@ -35,20 +34,18 @@ function CoursePage() {
     const URLTitle = decodeURIComponent(location.pathname.split("/").pop());
     const [targetCourse, setTargetCourse] = useState({});
     const {isLogin, userInfo, isShowNotification, setIsShowNotification,setNotificationValue} = useContext(AppContext)
-    const courseComments = comments.filter(comment => comment.course_id === targetCourse?.id)
-    const mainComments = courseComments.filter(comment => comment.parent_id === null)
+    const mainComments = comments.filter(comment => comment.parent_id === null)
     const [isShowEditor, toggleShowEditor] = useToggle();
     const {carts, cartsLoading, cartsError, cartsHasFetched, cartsAddLoading} = useSelector(state => state.carts);
     const {enrollments, enrollmentLoading, enrollmentError, enrollmentHasFetched , enrollmentAddLoading, enrollmentAddError} = useSelector(state => state.enrollments)
     const isInCart = carts.some(cart => cart.course_id === targetCourse?.id && cart.user_id === userInfo.sub);
     const isPurchased = enrollments.some(item => item.course_id === targetCourse?.id && item.user_id === userInfo.sub)
 
-
     useTitle(`راکت | ${URLTitle}`)
 
     useEffect(() => {
         if (!commentsLoading && !commentsHasFetched) {
-            dispatch(getCommentsFromServer())
+            dispatch(getCourseCommentsFromServer(targetCourse?.id))
         }
     }, [commentsHasFetched, commentsLoading]);
 
@@ -403,7 +400,7 @@ function CoursePage() {
                         <div className="space-y-5">
                             {
                                 mainComments.map(comment => (
-                                    <CommentBox key={comment.id} comments={courseComments} {...comment}
+                                    <CommentBox key={comment.id} comments={comments} {...comment}
                                                 course_id={targetCourse.id}/>
                                 ))
                             }

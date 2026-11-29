@@ -7,18 +7,21 @@ import {useSelector,useDispatch} from "react-redux";
 import {getCourseProgressFromServer} from "../../../Redux/Store/CourseProgress.jsx";
 import {AppContext} from "../../../Context/AppContext.jsx";
 import DashboardCourseBox from "../../CoursesBox/DashboardCourseBox.jsx";
+import DashboardCourseBoxSkeleton from "../../Loader/BoxSkeleton/DashboardCourseBoxSkeleton.jsx";
 
 function Courses(props) {
     const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState({label: 'دوره های جاری' , key: 'current-courses'});
     const {courseProgress, courseProgressLoading, courseProgressError, courseProgressHasFetched} = useSelector(state => state.courseProgress)
     const {userInfo} = useContext(AppContext)
-    let displayedCourses = activeTab.key === "completed-courses"
+    const displayedCourses = activeTab.key === "completed-courses"
         ? courseProgress.filter(item => item.progress_percent === 100)
         : activeTab.key === "current-courses" ||
         activeTab.key === "purchased-courses"
             ? courseProgress
             : [];
+    const completedCoursesCount = courseProgress.filter(item => item.status === 'completed').length
+    const inProgressCoursesCount = courseProgress.filter(item => item.status === 'in_progress').length
 
     useEffect(() => {
         if (!courseProgressLoading && !courseProgressHasFetched){
@@ -42,7 +45,7 @@ function Courses(props) {
                             <span className="text-xs text-gary-70 dark:text-white">ویدیو های مشاهده شده</span>
                             <div className="">
                                 <span className="inline-block font-YekanBakh-Medium text-gary-70 text-xs pl-3 ml-3 border-l border-gray-100">7 روز گذشته<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">0 دقیقه</span></span>
-                                <span className="font-YekanBakh-Medium text-gary-70 text-xs">مجموع کل<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">3 دقیقه</span></span>
+                                <span className="font-YekanBakh-Medium text-gary-70 text-xs">مجموع کل<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">0 دقیقه</span></span>
                             </div>
                         </div>
                     </div>
@@ -57,8 +60,8 @@ function Courses(props) {
                         <div className="flex flex-col items-center xl:items-start gap-y-4 xl:gap-y-1">
                             <span className="text-xs text-gary-70 dark:text-white">دوره های مشاهده شده</span>
                             <div className="">
-                                <span className="inline-block font-YekanBakh-Medium text-gary-70 text-xs pl-3 ml-3 border-l border-gray-100">در حال یادگیری<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">0 دوره</span></span>
-                                <span className="font-YekanBakh-Medium text-gary-70 text-xs">تکمیل شده<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">0 دوره</span></span>
+                                <span className="inline-block font-YekanBakh-Medium text-gary-70 text-xs pl-3 ml-3 border-l border-gray-100">در حال یادگیری<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">{inProgressCoursesCount} دوره</span></span>
+                                <span className="font-YekanBakh-Medium text-gary-70 text-xs">تکمیل شده<span className="inline-block font-YekanBakh-Bold text-gray-800 dark:text-white text-lg pr-2">{completedCoursesCount} دوره</span></span>
                             </div>
                         </div>
                     </div>
@@ -81,15 +84,23 @@ function Courses(props) {
             <Tabs activeTab={activeTab} tabs={coursesTabs} changeTab={setActiveTab}/>
             {/*<!-- ! -------------------- User Courses Content -------------------- ! -->*/}
             <div className="">
-                {displayedCourses.length ?
-                    <div className="grid grid-cols-12 gap-5 mb-24 mt-8">
-                        {displayedCourses.map(item =>(
-                            <DashboardCourseBox key={item.id} {...item} />
+                {!courseProgressHasFetched || courseProgressLoading ?
+                    <div className="grid grid-cols-12 gap-6 mt-8 mb-24">
+                        {Array.from({length: 3}).map((_, i) => (
+                            <div key={i} className="col-span-12 md:col-span-6 lg:col-span-3">
+                                <DashboardCourseBoxSkeleton/>
+                            </div>
                         ))}
                     </div> :
-                    <div className="p-8 rounded-xl bg-white dark:bg-dark-body-100 mb-24 mt-8">
-                        <p className="text-biscay-700 dark:text-white font-YekanBakh-Medium">دوره‌ای در این فهرست نیست.</p>
-                    </div>
+                    displayedCourses.length ?
+                            <div className="grid grid-cols-12 gap-5 mb-24 mt-8">
+                                {displayedCourses.map(item =>(
+                                    <DashboardCourseBox key={item.id} {...item} />
+                                ))}
+                            </div> :
+                            <div className="p-8 rounded-xl bg-white dark:bg-dark-body-100 mb-24 mt-8">
+                                <p className="text-biscay-700 dark:text-white font-YekanBakh-Medium">دوره‌ای در این فهرست نیست.</p>
+                            </div>
                 }
             </div>
         </div>

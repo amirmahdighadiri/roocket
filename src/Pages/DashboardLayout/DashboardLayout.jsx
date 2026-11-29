@@ -1,4 +1,4 @@
-import React , {useContext} from 'react';
+import React , {useContext,useEffect} from 'react';
 import {Link , Outlet , useLocation,useNavigate,Navigate  } from "react-router-dom";
 import DynamicIcon from "../../DynamicIcon/DynamicIcon.jsx";
 import {AppContext} from "../../Context/AppContext.jsx";
@@ -7,9 +7,13 @@ import Overlay from "../../Components/Overlay/Overlay.jsx";
 import ConfirmModal from "../../Components/Modals/ConfirmModal/ConfirmModal.jsx";
 import useCookie from "../../Hooks/useCookie/useCookie.jsx";
 import FullPageLoader from "../../Components/Loader/PageLoader/FullPageLoader.jsx";
+import {getUserCartsFromServer} from "../../Redux/Store/Carts.jsx";
+import {useSelector,useDispatch} from "react-redux";
+import BadgeLoader from "../../Components/Loader/BoxSkeleton/BadgeLoader.jsx";
 
 function DashboardLayout(props) {
     const date = new Date();
+    const dispatch = useDispatch();
     const navigate = useNavigate();
     const {theme, setTheme,userInfo,isLogin,isAuthLoading,isOpenDashboardMenu , toggleDashboardMenu , setIsShowOverlay , openConfirmModal , logoutHandler , logoutLoading} = useContext(AppContext)
     const location = useLocation()
@@ -20,13 +24,18 @@ function DashboardLayout(props) {
         day: "2-digit",
     });
     const parts = formatter.formatToParts(date);
+    const {carts , cartsLoading, cartsError, cartsHasFetched} = useSelector(state => state.carts);
     const getPart = (id)=>{
        return  parts.find(item=> item.type === id)?.value
     }
-    
     const persianDate = `${getPart("weekday")}, ${getPart("day")} ${getPart("month")} ${getPart("year")}`;
-
     const changeThemeHandler = () => theme === "dark" ? setTheme("light") : setTheme("dark")
+
+    useEffect(() => {
+        if (isLogin && userInfo?.sub && !cartsHasFetched && !cartsLoading) {
+            dispatch(getUserCartsFromServer(userInfo.sub));
+        }
+    }, [userInfo, cartsLoading, isLogin, cartsHasFetched]);
 
     const toggleOpenDashboardMenuHandler = (event)=>{
         event.preventDefault()
@@ -43,20 +52,19 @@ function DashboardLayout(props) {
     }
 
 
+    if (isAuthLoading){
+        return  <FullPageLoader />
+    }
 
-        if (isAuthLoading){
-            return  <FullPageLoader />
-        }
-
-        if ((!userInfo || !isLogin) && !logoutLoading) {
-            return <Navigate to="/auth" replace />
-        }
+    if ((!userInfo || !isLogin) && !logoutLoading) {
+        return <Navigate to="/auth" replace />
+    }
 
 
     return (
         <section className="relative bg-white dark:bg-dark-body-100 grid grid-cols-12 min-h-screen overflow-hidden">
             {/*<!-- ! -------------------- Dashboard Menu -------------------- ! -->*/}
-            <aside className={`absolute z-10 xl:static ${isOpenDashboardMenu ? 'right-0' : '-right-75'} xl:right-0 w-75 xl:w-auto h-screen xl:min-h-screen xl:col-span-2 pt-5 xl:pt-11 flex flex-col bg-white dark:bg-dark-body-100 !xl:bg-transparent pb-3 px-4 xl:px-0 transition-all`}>
+            <aside className={`absolute z-20 xl:static ${isOpenDashboardMenu ? 'right-0' : '-right-75'} xl:right-0 w-75 xl:w-auto h-screen xl:min-h-screen xl:col-span-2 pt-5 xl:pt-11 flex flex-col bg-white dark:bg-dark-body-100 !xl:bg-transparent pb-3 px-4 xl:px-0 transition-all`}>
                 {/*<!-- ! -------------------- Close Btn -------------------- ! -->*/}
                 <button onClick={toggleOpenDashboardMenuHandler} className="block xl:hidden mr-auto cursor-pointer text-biscay-700 dark:text-white mb-5">
                     <DynamicIcon name="xMark" className="size-5 text-inherit"/>
@@ -82,7 +90,7 @@ function DashboardLayout(props) {
                             <button className="w-12 h-12 flex items-center justify-center relative dark:bg-dark-900 dark:hover:bg-[#ECEEEF] bg-[#ECEEEF] hover:bg-dark-body-100 rounded-full transition-all shrink-0 group cursor-pointer">
                                 <DynamicIcon name={'shopping'} className={'size-4 text-biscay-700 group-hover:text-gray-920 dark:text-gray-920 dark:group-hover:text-biscay-700'}/>
                                 {/*<!-- ! -------------------- Notification Badge -------------------- ! -->*/}
-                                <span className="size-6 flex-center absolute -top-2 -right-2 bg-red-450 text-white rounded-full font-YekanBakh text-sm">0</span>
+                                <span className="size-6 flex-center absolute -top-2 -right-2 bg-red-450 text-white rounded-full font-YekanBakh text-sm">{carts.length}</span>
                             </button>
                             <span className="text-biscay-700 dark:text-white font-YekanBakh-Bold">سبد خرید</span>
                         </li>
@@ -200,7 +208,7 @@ function DashboardLayout(props) {
                         <button className="w-12 h-12 hidden md:flex items-center justify-center relative dark:bg-dark-900 dark:hover:bg-[#ECEEEF] bg-[#ECEEEF] hover:bg-dark-body-100 rounded-full transition-all shrink-0 group cursor-pointer">
                             <DynamicIcon name={'shopping'} className={'size-4 text-biscay-700 group-hover:text-gray-920 dark:text-gray-920 dark:group-hover:text-biscay-700'}/>
                             {/*<!-- ! -------------------- Notification Badge -------------------- ! -->*/}
-                            <span className="size-6 flex-center absolute -top-2 -right-2 bg-red-450 text-white rounded-full font-YekanBakh text-sm">0</span>
+                            {cartsLoading || !cartsHasFetched ? <BadgeLoader/> : <span className="size-6 flex-center absolute -top-2 -right-2 bg-red-450 text-white rounded-full font-YekanBakh text-sm">{carts.length}</span>}
                         </button>
                         {/*<!-- ! -------------------- Notif Btn -------------------- ! -->*/}
                         <Link to="/dashboard/notifications" className="w-12 h-12 hidden md:flex items-center justify-center relative dark:bg-dark-900 dark:hover:bg-[#ECEEEF] bg-[#ECEEEF] hover:bg-dark-body-100 rounded-full transition-all shrink-0 group cursor-pointer">

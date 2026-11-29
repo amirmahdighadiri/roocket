@@ -3,12 +3,13 @@ import {supabase} from "../../Lib/supabaseClient";
 
 // ! -------------------- Get Comments -------------------- !
 
-export const getCommentsFromServer = createAsyncThunk(
-    "comments/getCommentsFromServer",
-    async (_, {rejectWithValue}) => {
+export const getCourseCommentsFromServer = createAsyncThunk(
+    "comments/getCourseCommentsFromServer",
+    async (courseId, {rejectWithValue}) => {
         const {data, error} = await supabase
             .from("comments")
             .select("*")
+            .eq("course_id", courseId)
             .order("created_at", {ascending: true})
             .order("id", {ascending: true});
 
@@ -19,6 +20,26 @@ export const getCommentsFromServer = createAsyncThunk(
         return data;
     }
 );
+
+// ! -------------------- Get User Comments -------------------- !
+
+export const getUserCommentsFromServer = createAsyncThunk(
+    "comments/getUserCommentsFromServer",
+    async (userId, {rejectWithValue}) => {
+        const {data, error} = await supabase
+            .from("comments")
+            .select(`*, commentData:courses(*)`)
+            .eq("auth_user_id", userId)
+            .order("created_at", {ascending: false});
+
+        if (error) {
+            return rejectWithValue(error.message);
+        }
+
+        return data;
+    }
+)
+
 
 // ! -------------------- Add Comment -------------------- !
 
@@ -88,6 +109,11 @@ const commentsSlice = createSlice({
         commentsError: null,
         commentsHasFetched: false,
 
+        userComments: [],
+        userCommentsLoading: false,
+        userCommentsError: null,
+        userCommentsHasFetched: false,
+
         addCommentLoading: false,
         addCommentError: null,
 
@@ -101,21 +127,37 @@ const commentsSlice = createSlice({
 
         // ! Get Comments
 
-        builder.addCase(getCommentsFromServer.pending, state => {
+        builder.addCase(getCourseCommentsFromServer.pending, state => {
             state.commentsLoading = true;
             state.commentsError = null;
         })
 
-        builder.addCase(getCommentsFromServer.fulfilled, (state, action) => {
+        builder.addCase(getCourseCommentsFromServer.fulfilled, (state, action) => {
             state.commentsLoading = false;
             state.commentsHasFetched = true;
             state.comments = action.payload;
         })
 
-        builder.addCase(getCommentsFromServer.rejected, (state, action) => {
+        builder.addCase(getCourseCommentsFromServer.rejected, (state, action) => {
             state.commentsLoading = false;
             state.commentsError = action.payload || action.error.message;
         });
+
+        // ! Get User Comments
+
+        builder.addCase(getUserCommentsFromServer.pending, (state) => {
+            state.userCommentsLoading = true;
+            state.userCommentsError = null;
+        })
+        builder.addCase(getUserCommentsFromServer.fulfilled, (state, action) => {
+            state.userCommentsLoading = false;
+            state.userComments = action.payload;
+            state.userCommentsHasFetched = true;
+        })
+        builder.addCase(getUserCommentsFromServer.rejected, (state, action) => {
+            state.userCommentsLoading = false;
+            state.userCommentsError = action.payload;
+        })
 
         // ! Add Comment
 

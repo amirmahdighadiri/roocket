@@ -183,13 +183,7 @@ const commentTabs = [
         key: "courses",
         label: "دوره ها",
         icon: "camera",
-    },
-    {
-        id: 4,
-        key: "sessions",
-        label: "جلسات",
-        icon: "play",
-    },
+    }
 ];
 
 const notificationTabs = [
@@ -387,6 +381,24 @@ const socialMediaLinks = [
     {id: 5, iconName: 'youtube' , href: ""}
 ]
 
+const commentTypeConfig = {
+    courses: {
+        label: "دوره",
+        icon: "camera",
+        badge: "bg-blue-700/10 text-blue-700 dark:text-blue-450",
+    },
+    articles: {
+        label: "مقاله",
+        icon: "document",
+        badge: "bg-green-600/10 text-green-600",
+    },
+    podcasts: {
+        label: "پادکست",
+        icon: "podcast",
+        badge: "bg-red-700/10 text-red-450 dark:text-red-650",
+    }
+};
 
 
-export {accordions, coursesCategory, timeFilters , displayFilters , coursesTabs, questionTabs , followingTabs ,commentTabs ,notificationTabs,missionTabs,certificateTabs, aboutUsData , socialMediaLinks};
+
+export {accordions, coursesCategory, timeFilters , displayFilters , coursesTabs, questionTabs , followingTabs ,commentTabs ,notificationTabs,missionTabs,certificateTabs, aboutUsData , socialMediaLinks,commentTypeConfig};
