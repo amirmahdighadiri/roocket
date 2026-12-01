@@ -23,6 +23,7 @@ import {addEnrollmentToServer, getEnrollmentsFromServer} from "../../Redux/Store
 
 function CoursePage() {
     const [tab, setTab] = useState("description")
+    const commentRef = useRef(null);
     const dispatch = useDispatch();
     const {courses, courseLoading, courseHasFetched} = useSelector(state => state.courses);
     const {comments, commentsLoading, commentsError, commentsHasFetched} = useSelector(state => state.comments);
@@ -44,7 +45,7 @@ function CoursePage() {
     useTitle(`راکت | ${URLTitle}`)
 
     useEffect(() => {
-        if (!commentsLoading && !commentsHasFetched) {
+        if (!commentsLoading && !commentsHasFetched && targetCourse.id) {
             dispatch(getCourseCommentsFromServer(targetCourse?.id))
         }
     }, [commentsHasFetched, commentsLoading]);
@@ -73,6 +74,22 @@ function CoursePage() {
             observer.disconnect();
         };
     }, []);
+
+    useEffect(() => {
+        if (location.state?.scrollToComments && mainComments.length > 0 && !commentsLoading && commentsHasFetched) {
+            const commentsElement = commentRef.current;
+
+            if (!commentsElement) return;
+
+            const top =
+                commentsElement.getBoundingClientRect().top + window.scrollY;
+
+            window.scrollTo({
+                top,
+                behavior: "smooth",
+            });
+        }
+    }, [targetCourse?.id, mainComments, commentsLoading, commentsHasFetched,]);
 
 
     const changeTab = (event) => {
@@ -211,8 +228,7 @@ function CoursePage() {
                     </div>
                 </div>
                 {/*<!-- ! -------------------- Courses Meta -------------------- ! -->*/}
-                <div
-                    className="flex items-center justify-between border-t border-gray-100 dark:border-gray-900/10 pt-5 mt-10">
+                <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-900/10 pt-5 mt-10">
                     {/*<!-- ! -------------------- Courses Action Btn -------------------- ! -->*/}
                     <div className="flex items-center gap-x-5 lg:gap-x-7">
                         <button type="button"
@@ -254,8 +270,7 @@ function CoursePage() {
                     {/*<!-- ! --------------------  Sentinel Element For Detecting Sticky State -------------------- ! -->*/}
                     <div ref={triggerRef}></div>
                     {/*<!-- ! -------------------- Courses Details Tabs -------------------- ! -->*/}
-                    <div
-                        className={`sticky top-4 z-20 ${isSticky ? 'bg-black/8 dark:bg-black/15 backdrop-blur-xl border-white/10 mx-2' : 'bg-white dark:bg-dark-930 mx-0'} shadow-sm py-4 rounded mb-8 transition-all`}>
+                    <div className={`sticky top-4 z-20 ${isSticky ? 'bg-black/8 dark:bg-black/15 backdrop-blur-xl border-white/10 mx-2' : 'bg-white dark:bg-dark-930 mx-0'} shadow-sm py-4 rounded mb-8 transition-all`}>
                         <ul className="px-6 space-x-5 md:space-x-8">
                             <li className="inline-block">
                                 <a href="#description-text" id="description" type="button" onClick={changeTab}
@@ -283,8 +298,7 @@ function CoursePage() {
                         </ul>
                     </div>
                     {/*<!-- ! -------------------- Courses Description Text -------------------- ! -->*/}
-                    <div id="description-text"
-                         className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-9 mb-8 scroll-mt-14">
+                    <div id="description-text" className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-9 mb-8 scroll-mt-14">
                         <span
                             className="relative text-blue-700 dark:text-white text-2xl font-YekanBakh-Heavy pr-2 before:content-[''] before:absolute before:top-0 before:bottom-0 before:-right-1 before:my-auto before:size-2 before:rounded-full dark:before:bg-white before:bg-blue-700">
                             توضیحات
@@ -327,8 +341,7 @@ function CoursePage() {
                         </div>
                     </div>
                     {/*<!-- ! -------------------- Courses Support -------------------- ! -->*/}
-                    <div id="guarantee-text"
-                         className="hidden md:block bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-9 py-8 mb-8 scroll-mt-14">
+                    <div id="guarantee-text" className="hidden md:block bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-9 py-8 mb-8 scroll-mt-14">
                         <h2 className="relative text-blue-700 dark:text-white text-2xl font-YekanBakh-Heavy pr-2 before:content-[''] before:absolute before:top-0 before:bottom-0 before:-right-1 before:my-auto before:size-2 before:rounded-full dark:before:bg-white before:bg-blue-700">گارانتی
                             بازگشت وجه</h2>
                         <div className="flex items-center mt-6">
@@ -348,8 +361,7 @@ function CoursePage() {
                         </div>
                     </div>
                     {/*<!-- ! -------------------- Courses Curriculum -------------------- ! -->*/}
-                    <div id="curriculum-content"
-                         className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-7 mb-8 scroll-mt-14">
+                    <div id="curriculum-content" className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-7 mb-8 scroll-mt-14">
                         <h2 className="relative text-blue-700 dark:text-white text-2xl font-YekanBakh-Heavy pr-2 mb-5 before:content-[''] before:absolute before:top-0 before:bottom-0 before:-right-1 before:my-auto before:size-2 before:rounded-full dark:before:bg-white before:bg-blue-700">جلسات
                             دوره</h2>
                         {/*<!-- ! -------------------- Courses Curriculum Links -------------------- ! -->*/}
@@ -359,8 +371,7 @@ function CoursePage() {
                         </div>
                     </div>
                     {/*<!-- ! -------------------- Courses comments Wrapper -------------------- ! -->*/}
-                    <div id="reviews-content"
-                         className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-7 scroll-mt-14">
+                    <div ref={commentRef} id="reviews-content" className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-7 scroll-mt-14">
                         {/*<!-- ! -------------------- Title & Add Comment Buttons -------------------- ! -->*/}
                         <div className="">
                             <div className="flex items-center justify-between mb-6">

@@ -45,7 +45,6 @@ function Comments(props) {
         }
     }, [userPodcastCommentsLoading , userPodcastCommentsHasFetched , userInfo?.sub]);
 
-    console.log(displayedComments)
     return (
         <div className="container">
             {/*<!-- ! -------------------- Tabs -------------------- ! -->*/}

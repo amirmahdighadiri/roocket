@@ -2,7 +2,7 @@ import React from 'react';
 import DynamicIcon from "../../../DynamicIcon/DynamicIcon.jsx";
 import {Link} from "react-router-dom";
 
-function Panel(props) {
+function Panel() {
     return (
         <div className="">
             {/*<!-- ! -------------------- User Activity Details -------------------- ! -->*/}
@@ -67,7 +67,7 @@ function Panel(props) {
                     <div className="w-full md:w-8/12 border border-primary-gray-185 dark:border-white/10 rounded-2xl px-6 md:px-8 py-4 md:py-6">
                         <p className="text-biscay-700 dark:text-white font-YekanBakh-Bold text-sm md:text-lg mb-2">برای تبدیل شدن به یک برنامه‌نویس اولین دوره آموزشی‌ات از راکت رو شروع کن</p>
                         <p className="mb-3 text-dark-550 dark:text-gary-70 font-YekanBakh-Medium text-sm md:text-base">اطمینان از کیفیت از طرف ما، تلاش و پشتکار از طرف شما، آخ نتیجه اش دیدنیه !</p>
-                        <Link to="" className="inline-flex items-center gap-x-2 text-sm md:text-lg text-blue-700 hover:text-biscay-700 dark:hover:text-white transition-all" >
+                        <Link to="/dashboard/courses" className="inline-flex items-center gap-x-2 text-sm md:text-lg text-blue-700 hover:text-biscay-700 dark:hover:text-white transition-all" >
                             <span className="">شروع یادگیری برنامه‌نویسی</span>
                             <DynamicIcon name="arrow" className="size-3 md:size-5 text-inherit"/>
                         </Link>
@@ -78,7 +78,7 @@ function Panel(props) {
                     <div className="w-full md:w-8/12  border border-primary-gray-185 dark:border-white/10 rounded-2xl px-6 md:px-8 py-4 md:py-6">
                         <p className="text-biscay-700 dark:text-white font-YekanBakh-Bold text-sm md:text-lg mb-2">با ارسال اولین پرسش 80 تجربه کاربری دریافت کن</p>
                         <p className="mb-3 text-dark-550 dark:text-gary-70 font-YekanBakh-Medium text-sm md:text-base">سایر کاربران به پرسش‌های شما پاسخ میدن و می‌تونید جواب سوالات خودتون رو زودتر پیدا کنید.</p>
-                        <Link to="" className="inline-flex items-center gap-x-2 text-sm md:text-lg text-blue-700 hover:text-biscay-700 dark:hover:text-white transition-all" >
+                        <Link to="/dashboard/questions" className="inline-flex items-center gap-x-2 text-sm md:text-lg text-blue-700 hover:text-biscay-700 dark:hover:text-white transition-all" >
                             <span className="">ارسال اولین پرسش</span>
                             <DynamicIcon name="arrow" className="size-3 md:size-5 text-inherit"/>
                         </Link>

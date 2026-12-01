@@ -1,5 +1,5 @@
 import React from 'react';
-import {Link} from "react-router-dom";
+import {Link,useNavigate} from "react-router-dom";
 import DOMPurify from "dompurify";
 import DynamicIcon from "../../DynamicIcon/DynamicIcon.jsx";
 import {getTimeAgo} from "../../Utils/getTimeAgo/getTimeAgo.js";
@@ -9,6 +9,18 @@ import {commentTypeConfig} from "../../data.jsx"
 
 function UserDashboardCommentBox({type = "courses",text,created_at,likes, onDelete , commentData}) {
     const config = commentTypeConfig[type];
+    const navigate = useNavigate();
+
+    const redirectUserHandler = (event )=>{
+        event.preventDefault()
+        navigate(`/${type === "courses" ? "courses" : type === "articles" ? "articles" : "podcast"}-page/${commentData.title}`, {
+            state: {
+                scrollToComments: true
+            }
+        })
+    }
+
+
 
     return (
         <div className="col-span-12  w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl border border-gray-100 dark:border-white/5 bg-white dark:bg-dark-900 hover:border-blue-700/25 dark:hover:border-blue-450/30 transition-all hover:shadow-sm">
@@ -33,7 +45,7 @@ function UserDashboardCommentBox({type = "courses",text,created_at,likes, onDele
                     <DynamicIcon name="heart" className="size-4 text-inherit"/>
                     <span className="">{likes}</span>
                 </span>
-                <Link to={`/${type === "courses" ? "courses" : type === "articles" ? "articles" : "podcast"}-page/${commentData.title}`} className="flex lg:inline-flex items-center justify-center h-11 text-white bg-blue-700 px-8 rounded-xl border border-blue-700 hover:bg-transparent hover:text-blue-700 transition-all font-YekanBakh-Bold">مشاهده</Link>
+                <button type="button" onClick={redirectUserHandler} className="flex lg:inline-flex items-center justify-center h-11 text-white bg-blue-700 px-8 rounded-xl border border-blue-700 hover:bg-transparent hover:text-blue-700 transition-all font-YekanBakh-Bold">مشاهده</button>
                 <button type="button" onClick={onDelete} aria-label="حذف دیدگاه" title="حذف دیدگاه" className="p-2.5 rounded-lg text-red-500 bg-red-500/10 transition-all cursor-pointer">
                     <DynamicIcon name="trash" className="size-5 text-inherit"/>
                 </button>

@@ -8,6 +8,7 @@ import {getCourseProgressFromServer} from "../../../Redux/Store/CourseProgress.j
 import {AppContext} from "../../../Context/AppContext.jsx";
 import DashboardCourseBox from "../../CoursesBox/DashboardCourseBox.jsx";
 import DashboardCourseBoxSkeleton from "../../Loader/BoxSkeleton/DashboardCourseBoxSkeleton.jsx";
+import PaginationBtn from "../../PaginationBtn/PaginationBtn.jsx";
 
 function Courses(props) {
     const dispatch = useDispatch();
@@ -22,6 +23,10 @@ function Courses(props) {
             : [];
     const completedCoursesCount = courseProgress.filter(item => item.status === 'completed').length
     const inProgressCoursesCount = courseProgress.filter(item => item.status === 'in_progress').length
+    const [currentPage, setCurrentPage] = useState(1);
+    const coursesPerPage = 4
+    let pageCount= Math.ceil(displayedCourses.length / coursesPerPage);
+    const startIndex = (currentPage - 1) * coursesPerPage;
 
     useEffect(() => {
         if (!courseProgressLoading && !courseProgressHasFetched){
@@ -92,12 +97,14 @@ function Courses(props) {
                             </div>
                         ))}
                     </div> :
-                    displayedCourses.length ?
+                    displayedCourses.length ? <>
                             <div className="grid grid-cols-12 gap-5 mb-24 mt-8">
-                                {displayedCourses.map(item =>(
+                                {displayedCourses?.slice(startIndex, startIndex + coursesPerPage).map(item =>(
                                     <DashboardCourseBox key={item.id} {...item} />
                                 ))}
-                            </div> :
+                            </div>
+                            <PaginationBtn pageCount={pageCount} currentPage={currentPage} setCurrentPage={setCurrentPage} />
+                        </> :
                             <div className="p-8 rounded-xl bg-white dark:bg-dark-body-100 mb-24 mt-8">
                                 <p className="text-biscay-700 dark:text-white font-YekanBakh-Medium">دوره‌ای در این فهرست نیست.</p>
                             </div>
