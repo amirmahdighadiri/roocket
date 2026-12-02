@@ -1,7 +1,7 @@
 import React from 'react';
 import {Link} from "react-router-dom";
 
-function ArticleBox({title,description,image_url,likes,comments_count,author,author_avatar,read_time,category , gridClass}) {
+function ArticleBox({title,title_en,description,image_url,likes,comments_count,author,author_avatar,read_time,category , gridClass}) {
 
     const categories = {
         freelancing: "فریلنسری",
@@ -18,7 +18,7 @@ function ArticleBox({title,description,image_url,likes,comments_count,author,aut
         <div className={`${gridClass && gridClass} bg-white dark:bg-dark-930 p-4 rounded`}>
             {/*<!-- ! -------------------- Article Image -------------------- ! -->*/}
             <div className="rounded overflow-hidden">
-                <Link to="/" className="">
+                <Link to={`/articles/${title_en}`} className="">
                     <img src={`/images/article/${image_url}.webp`} alt={title} className="hover:scale-110 transition-all"/>
                 </Link>
             </div>
@@ -26,7 +26,7 @@ function ArticleBox({title,description,image_url,likes,comments_count,author,aut
             <div className="">
                 {/*<!-- ! -------------------- Article Title -------------------- ! -->*/}
                 <h4 className="h-16 mt-3 mb-4">
-                    <Link to="/" className="font-Mult-Font-Bold text-xl line-clamp-2 text-gray-800 hover:text-blue-700 dark:text-white dark:hover:text-blue-450 transition-all">{title}</Link>
+                    <Link to={`/articles/${title_en}`} className="font-Mult-Font-Bold text-xl line-clamp-2 text-gray-800 hover:text-blue-700 dark:text-white dark:hover:text-blue-450 transition-all">{title}</Link>
                 </h4>
                 {/*<!-- ! -------------------- Author Info -------------------- ! -->*/}
                 <div className="flex items-center justify-between mb-4">
