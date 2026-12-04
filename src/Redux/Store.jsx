@@ -15,6 +15,7 @@ import articleComments from "./Store/ArticleComments.jsx";
 import podcastComments from "./Store/PodcastComments.jsx";
 import followedTeachers from "./Store/FollowedTeachers.jsx";
 import followedEpisodes from "./Store/FollowedEpisodes.jsx";
+import savedArticles from "./Store/SavedArticles.jsx";
 
 const store = configureStore({
     reducer: {
@@ -34,6 +35,7 @@ const store = configureStore({
         podcastComments,
         followedTeachers,
         followedEpisodes,
+        savedArticles,
     }
 })
 
