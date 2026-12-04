@@ -4,6 +4,7 @@ import {Link, useLocation} from 'react-router-dom';
 import {useDispatch, useSelector} from "react-redux";
 import {getArticleByTitle} from "../../Redux/Store/Articles.jsx";
 import DOMPurify from "dompurify";
+import TagBox from "../../Components/Tags/TagBox/TagBox.jsx";
 
 function ArticlePage() {
     const location = useLocation()
@@ -13,10 +14,10 @@ function ArticlePage() {
 
     useEffect(() => {
         if (!articleByTitleLoading && !articleByTitleHasFetched){
-            console.log(1)
             dispatch(getArticleByTitle(URLId))
         }
     }, [articleByTitleLoading , articleByTitleHasFetched]);
+
 
     return (
         <section className="container">
@@ -61,12 +62,12 @@ function ArticlePage() {
                         </article>
                     </div>
                     {/*<!-- ! -------------------- Article Score Wrapper -------------------- ! -->*/}
-                    <div className="flex items-center justify-between bg-dark-550/10 dark:bg-dark-890 rounded-lg px-5 py-3">
+                    <div className="flex items-center justify-between bg-dark-550/10 dark:bg-dark-890 rounded-lg px-5 py-3 mb-7">
                         <p className="text-base font-YekanBakh-Medium text-gray-360 dark:text-gray-920">چه امتیازی برای این مقاله میدهید؟</p>
                         <div className="flex items-center gap-x-2">
                             <div className="flex items-center gap-x-1 text-yellow-400">
                                 {Array.from({length:5}).map((_, index) => (
-                                    <DynamicIcon name="star" className="size-4 text-inherit"/>
+                                    <DynamicIcon key={`star-${index + 1}`} name="star" className="size-4 text-inherit"/>
                                 ))}
                             </div>
                             <span className="text-base font-YekanBakh-Medium text-gray-300">
@@ -74,6 +75,56 @@ function ArticlePage() {
                                 <span className="px-1">2</span>
                                  رای
                             </span>
+                        </div>
+                    </div>
+                    {/*<!-- ! -------------------- Article Tags -------------------- ! -->*/}
+                    <div className="flex items-center justify-between border-t border-gray-100 dark:border-white/10 pt-10">
+                        <div className="text-gray-300 dark:text-gray-920 font-YekanBakh-Medium">
+                            <span className="">
+                                <span className="pl-1">4</span>
+                                ماه پیش
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-x-2">
+                            {article?.tags.map(tag =>(
+                                <TagBox tag={tag} key={tag} />
+                            ))}
+                        </div>
+                    </div>
+                    {/*<!-- ! -------------------- Article Action Btn -------------------- ! -->*/}
+                    <div className="flex items-center justify-between mt-5">
+                        {/*<!-- ! -------------------- Action Btn -------------------- ! -->*/}
+                        <div className="flex items-center gap-x-2">
+                            <button type="button" className="flex items-center gap-x-2 text-gray-300 dark:text-gray-920 text-xl hover:text-green-700 transition-all cursor-pointer">
+                                <DynamicIcon name="commentBox" className="size-5 text-inherit"/>
+                                <span className="">0</span>
+                            </button>
+                            <button type="button" className="flex items-center gap-x-2 text-gray-300 dark:text-gray-920 text-xl hover:text-red-700 transition-all cursor-pointer">
+                                <DynamicIcon name="heart" className="size-5 text-inherit"/>
+                                <span className="">0</span>
+                            </button>
+                            <button type="button" className="flex items-center gap-x-2 text-gray-300 dark:text-gray-920 text-xl hover:text-blue-700 transition-all cursor-pointer">
+                                <DynamicIcon name="bookmark" className="size-5 text-inherit"/>
+                                <span className="">0</span>
+                            </button>
+                        </div>
+                        {/*<!-- ! -------------------- Social Btn -------------------- ! -->*/}
+                        <div className="flex items-center gap-x-4">
+                            <a href="#" className="text-gray-300 dark:text-gray-920 dark:hover:text-blue-450 hover:text-blue-700 transition-all cursor-pointer">
+                                <DynamicIcon name="telegram_2" className="size-5 text-inherit" />
+                            </a>
+                            <a href="#" className="text-gray-300 dark:text-gray-920 dark:hover:text-blue-450 hover:text-blue-700 transition-all cursor-pointer">
+                                <DynamicIcon name="twitter" className="size-5 text-inherit" />
+                            </a>
+                            <div className="inline-flex items-center gap-x-2 px-3 py-1.5 dark:bg-dark-890 border border-gray-210 dark:border-gray-210/0 text-gray-300 dark:text-gray-200 rounded-xl font-Mult-Font-Medium">
+                                <span className="w-50 text-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-1">
+                                    https://roocket.ir/{location.pathname}
+                                </span>
+                                <button type="button" className="cursor-pointer mb-1">
+                                    <DynamicIcon name="documentDuplicate" className="size-4 text-inherit" />
+                                </button>
+
+                            </div>
                         </div>
                     </div>
                 </div>
