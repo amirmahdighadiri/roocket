@@ -14,11 +14,12 @@ import banner1 from "../../assets/images/banner/banner-1.gif"
 import supportImage from "../../assets/images/symbol/suportImg.png"
 import {AppContext} from "../../Context/AppContext.jsx";
 import useTitle from "../../Hooks/useTitle/useTitle.jsx";
-import CommentEditor from "../../Components/CommentEditor/CommentEditor.jsx";
+import CommentEditor from "../../Components/CommentSection/CommentEditor/CommentEditor.jsx";
 import {addUserCartToServer, getUserCartsFromServer} from "../../Redux/Store/Carts.jsx";
 import CoursePageLoader from "../../Components/Loader/PageSkeleton/CoursePageLoader.jsx";
 import {getCourseCommentsFromServer} from "../../Redux/Store/Comments.jsx";
 import {addEnrollmentToServer, getEnrollmentsFromServer} from "../../Redux/Store/Enrollments.jsx";
+import CommentSection from "../../Components/CommentSection/CommentSection.jsx";
 
 
 function CoursePage() {
@@ -35,8 +36,6 @@ function CoursePage() {
     const URLTitle = decodeURIComponent(location.pathname.split("/").pop());
     const [targetCourse, setTargetCourse] = useState({});
     const {isLogin, userInfo, isShowNotification, setIsShowNotification,setNotificationValue} = useContext(AppContext)
-    const mainComments = comments.filter(comment => comment.parent_id === null)
-    const [isShowEditor, toggleShowEditor] = useToggle();
     const {carts, cartsLoading, cartsError, cartsHasFetched, cartsAddLoading} = useSelector(state => state.carts);
     const {enrollments, enrollmentLoading, enrollmentError, enrollmentHasFetched , enrollmentAddLoading, enrollmentAddError} = useSelector(state => state.enrollments)
     const isInCart = carts.some(cart => cart.course_id === targetCourse?.id && cart.user_id === userInfo.sub);
@@ -48,7 +47,7 @@ function CoursePage() {
         if (!commentsLoading && !commentsHasFetched && targetCourse.id) {
             dispatch(getCourseCommentsFromServer(targetCourse?.id))
         }
-    }, [commentsHasFetched, commentsLoading]);
+    }, [commentsHasFetched, commentsLoading,targetCourse?.id]);
 
     useEffect(() => {
         if (isLogin && userInfo?.sub && !enrollmentHasFetched && !enrollmentLoading) {
@@ -76,7 +75,7 @@ function CoursePage() {
     }, []);
 
     useEffect(() => {
-        if (location.state?.scrollToComments && mainComments.length > 0 && !commentsLoading && commentsHasFetched) {
+        if (location.state?.scrollToComments && comments.length > 0 && !commentsLoading && commentsHasFetched) {
             const commentsElement = commentRef.current;
 
             if (!commentsElement) return;
@@ -89,7 +88,7 @@ function CoursePage() {
                 behavior: "smooth",
             });
         }
-    }, [targetCourse?.id, mainComments, commentsLoading, commentsHasFetched,]);
+    }, [targetCourse?.id, comments, commentsLoading, commentsHasFetched,]);
 
 
     const changeTab = (event) => {
@@ -372,50 +371,8 @@ function CoursePage() {
                     </div>
                     {/*<!-- ! -------------------- Courses comments Wrapper -------------------- ! -->*/}
                     <div ref={commentRef} id="reviews-content" className="bg-white dark:bg-dark-930 shadow-sm rounded px-3 md:px-10 py-7 scroll-mt-14">
-                        {/*<!-- ! -------------------- Title & Add Comment Buttons -------------------- ! -->*/}
-                        <div className="">
-                            <div className="flex items-center justify-between mb-6">
-                                {/*<!-- ! -------------------- Title  -------------------- ! -->*/}
-                                <h2 className="relative text-blue-700 dark:text-white text-2xl font-YekanBakh-Heavy pr-2 before:content-[''] before:absolute before:top-0 before:bottom-0 before:-right-1 before:my-auto before:size-2 before:rounded-full dark:before:bg-white before:bg-blue-700">دیدگاه
-                                    و پرسش</h2>
-                                {/*<!-- ! -------------------- Add Comment Buttons -------------------- ! -->*/}
-                                {isLogin && <div className="flex items-center gap-x-2">
-                                    <button type="button"
-                                            className="h-12 px-3 border border-blue-700 dark:border-white text-blue-700 dark:text-white hover:text-white hover:bg-blue-700 rounded cursor-pointer font-Mult-Font-Bold text-sm transition-all">دنبال
-                                        کردن نظرات
-                                    </button>
-                                    <button onClick={toggleShowEditor} type="button"
-                                            className="flex items-center gap-x-2 h-12 px-3 border border-blue-700 text-white bg-blue-700 hover:text-blue-700 hover:bg-transparent rounded cursor-pointer font-Mult-Font-Bold text-sm transition-all">
-                                        <span className="">افزودن دیدگاه و پرسش جدید</span>
-                                        <DynamicIcon name="addCircle" className="size-6 text-inherit"/>
-                                    </button>
-                                </div>}
-                            </div>
-
-                            {isShowEditor &&
-                                <CommentEditor toggleShowEditor={toggleShowEditor} course_id={targetCourse.id}/>}
-                        </div>
-                        {/*<!-- ! -------------------- sign-up wrapper -------------------- ! -->*/}
-                        {!isLogin && <div
-                            className="flex flex-col lg:flex-row items-center justify-between gap-y-4 px-8 py-5 bg-customOrange-550 text-white rounded-lg text-xl font-Mult-Font-Medium mb-6">
-                            <div className="flex items-center gap-x-2">
-                                <DynamicIcon name="profile" className="size-8 text-inherit shrink-0"/>
-                                <span className="">برای ارسال دیدگاه لازم است وارد شده یا ثبت‌نام کنید</span>
-                            </div>
-                            <button type="button" onClick={redirectUserHandler} className="flex items-center gap-x-2 hover:text-gray-700 transition-all cursor-pointer">
-                                <span className="underline  font-YekanBakh-Bold">ورود یا ثبت‌نام</span>
-                                <DynamicIcon name="arrow" className="size-7 text-inherit"/>
-                            </button>
-                        </div>}
-                        {/*<!-- ! -------------------- comments Wrapper -------------------- ! -->*/}
-                        <div className="space-y-5">
-                            {
-                                mainComments.map(comment => (
-                                    <CommentBox key={comment.id} comments={comments} {...comment}
-                                                course_id={targetCourse.id}/>
-                                ))
-                            }
-                        </div>
+                        {/*<!-- ! -------------------- Comment Wrapper -------------------- ! -->*/}
+                        <CommentSection targetId={targetCourse?.id} comments={comments}/>
                     </div>
                 </div>
                 {/*<!-- ! -------------------- Courses Details Left -------------------- ! -->*/}

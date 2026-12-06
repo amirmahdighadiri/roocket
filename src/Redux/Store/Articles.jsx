@@ -22,7 +22,8 @@ export const getArticleByTitle = createAsyncThunk(
     async (title_en, { rejectWithValue }) => {
         const { data, error } = await supabase
             .from("articles")
-            .select("*")
+            .select(` *,
+                teacher:teachers (name, avatar_url,description,title)`)
             .eq("title_en", title_en)
             .single();
 

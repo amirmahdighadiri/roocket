@@ -6,9 +6,9 @@ import defaultProfile from "../../assets/images/profile/default.png"
 import ReplayBox from "../ReplyBox/ReplayBox.jsx";
 import {getTimeAgo} from "../../Utils/getTimeAgo/getTimeAgo.js";
 import useToggle from "../../Hooks/useToggle/useToggle.jsx";
-import CommentEditor from "../CommentEditor/CommentEditor.jsx";
+import CommentEditor from "../CommentSection/CommentEditor/CommentEditor.jsx";
 
-function CommentBox({id, text, created_at , user_name, comments  , course_id}) {
+function CommentBox({id, text, created_at , user_name, comments  , targetId}) {
 
     const replyComments = comments.filter(comment => comment.parent_id === id)
     const [isShowEditor , toggleShowEditor] = useToggle()
@@ -57,7 +57,7 @@ function CommentBox({id, text, created_at , user_name, comments  , course_id}) {
                     ))}
                 </div>
 
-                {isShowEditor && <CommentEditor toggleShowEditor={toggleShowEditor} parent_id={id} course_id={course_id}/> }
+                {isShowEditor && <CommentEditor toggleShowEditor={toggleShowEditor} parent_id={id} targetId={targetId}/> }
             </div>
     );
 }

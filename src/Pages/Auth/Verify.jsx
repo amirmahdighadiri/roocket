@@ -102,7 +102,7 @@ function Verify(props) {
                         <div dir="ltr" className="flex items-center gap-x-4">
                             {
                                 verifyCode.map((item , index) => (
-                                    <input value={item} ref={(element => inputRefs.current[index]=element)} key={index} onKeyDown={(event)=>inputKeyDownHandler(event,index)} onChange={(event)=>inputChangeHandler(event , index)} type="text" inputMode="numeric" className="w-full bg-gray-300/10 dark:bg-dark-890 rounded-lg px-4 py-2 outline-0 border border-transparent focus:border-blue-700 font-Mult-Font-Medium text-center text-lg" maxLength={1} required />
+                                    <input value={item} ref={(element => inputRefs.current[index]= element)} key={index} onKeyDown={(event)=>inputKeyDownHandler(event,index)} onChange={(event)=>inputChangeHandler(event , index)} type="text" inputMode="numeric" className="w-full bg-gray-300/10 dark:bg-dark-890 rounded-lg px-4 py-2 outline-0 border border-transparent focus:border-blue-700 font-Mult-Font-Medium text-center text-lg" maxLength={1} required />
                                 ))
                             }
                         </div>

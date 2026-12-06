@@ -9,10 +9,10 @@ import {
     Bold, Italic, Link2, Quote, Code, Image as ImageIcon,
     ListOrdered, List, Heading, Minus, Undo2, Redo2,
 } from "lucide-react";
-import DynamicIcon from "../../DynamicIcon/DynamicIcon.jsx";
-import defaultProfile from "../../assets/images/profile/default.png";
-import {AppContext} from "../../Context/AppContext.jsx";
-import {addCommentToServer} from "../../Redux/Store/Comments.jsx";
+import DynamicIcon from "../../../DynamicIcon/DynamicIcon.jsx";
+import defaultProfile from "../../../assets/images/profile/default.png";
+import {AppContext} from "../../../Context/AppContext.jsx";
+import {addCommentToServer} from "../../../Redux/Store/Comments.jsx";
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
     return (
@@ -30,7 +30,7 @@ function ToolbarButton({ onClick, active, disabled, title, children }) {
     );
 }
 
-function CommentEditor({toggleShowEditor , parent_id ,course_id}) {
+function CommentEditor({toggleShowEditor , parent_id ,targetId}) {
     const {userInfo ,setIsShowNotification} = useContext(AppContext)
     const dispatch = useDispatch()
     const editor = useEditor({
@@ -83,7 +83,7 @@ function CommentEditor({toggleShowEditor , parent_id ,course_id}) {
         if (!text) return
 
         try{
-            await dispatch(addCommentToServer({course_id, parent_id, text: editor.getHTML()})).unwrap()
+            await dispatch(addCommentToServer({targetId, parent_id, text: editor.getHTML()})).unwrap()
 
             editor.commands.clearContent();
             toggleShowEditor(false)
