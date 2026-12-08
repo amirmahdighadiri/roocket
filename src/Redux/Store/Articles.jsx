@@ -6,7 +6,8 @@ export const getArticlesFromServer = createAsyncThunk(
     async (_, { rejectWithValue }) => {
         const { data, error } = await supabase
             .from("articles")
-            .select("*")
+            .select(` *,
+                teacher:teachers (name)`)
             .order("id", { ascending: true });
 
         if (error) {

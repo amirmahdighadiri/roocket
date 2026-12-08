@@ -20,6 +20,7 @@ import CoursePageLoader from "../../Components/Loader/PageSkeleton/CoursePageLoa
 import {getCourseCommentsFromServer} from "../../Redux/Store/Comments.jsx";
 import {addEnrollmentToServer, getEnrollmentsFromServer} from "../../Redux/Store/Enrollments.jsx";
 import CommentSection from "../../Components/CommentSection/CommentSection.jsx";
+import RelatedContent from "../../Components/RelatedContent/RelatedContent.jsx";
 
 
 function CoursePage() {
@@ -378,8 +379,7 @@ function CoursePage() {
                 {/*<!-- ! -------------------- Courses Details Left -------------------- ! -->*/}
                 <div className="col-span-12 lg:col-span-3">
                     {/*<!-- ! -------------------- Score Wrapper -------------------- ! -->*/}
-                    <div
-                        className="flex justify-between bg-white dark:bg-dark-930 py-4 px-5 shadow-sm rounded overflow-hidden mb-4">
+                    <div className="flex justify-between bg-white dark:bg-dark-930 py-4 px-5 shadow-sm rounded overflow-hidden mb-4">
                         {/*<!-- ! -------------------- Course Status -------------------- ! -->*/}
                         <div className="w-full h-full relative">
                             <div className="inline-block absolute -top-7 -right-12">
@@ -465,8 +465,7 @@ function CoursePage() {
                         </Link>
                     </div>
                     {/*<!-- ! -------------------- Teacher Wrapper -------------------- ! -->*/}
-                    <div
-                        className="flex flex-col items-center bg-white dark:bg-dark-930 py-4 px-5 shadow-sm rounded mb-4">
+                    <div className="flex flex-col items-center bg-white dark:bg-dark-930 py-4 px-5 shadow-sm rounded mb-4">
                         <div className="size-16 border-3 border-gray-200 rounded-full overflow-hidden mb-1">
                             <img src="/images/team-profile/hesam-mosavi.png" alt="hesam-mosavi" className=""/>
                         </div>
@@ -484,8 +483,7 @@ function CoursePage() {
                             علاقه خاصی دارم و دوست دارم دانشی ک...</p>
                     </div>
                     {/*<!-- ! -------------------- Chat Wrapper -------------------- ! -->*/}
-                    <div
-                        className="flex flex-col items-center border border-primary-gray-185/60 dark:border-primary-gray-185/5 py-4 px-12 shadow-sm rounded mb-4">
+                    <div className="flex flex-col items-center border border-primary-gray-185/60 dark:border-primary-gray-185/5 py-4 px-12 shadow-sm rounded mb-4">
                         <img src={chatImage} alt="chat Image" className=""/>
                         <h6 className="text-chambray-700 dark:text-white font-YekanBakh-Heavy text-2xl mb-2 text-center">گفتگوی‌
                             برنامه نویسان</h6>
@@ -512,6 +510,7 @@ function CoursePage() {
                     </div>
                     {/*<!-- ! -------------------- More Courses Wrapper -------------------- ! -->*/}
                     <div className="bg-white dark:bg-dark-930 py-7 px-5 shadow-sm rounded">
+                        {/*<!-- ! -------------------- Title -------------------- ! -->*/}
                         <div className="flex items-start gap-x-2">
                             <div className="text-biscay-700 dark:text-white">
                                 <DynamicIcon name="starDocument" className='size-5 text-inherit'/>
@@ -523,24 +522,10 @@ function CoursePage() {
                             </div>
                         </div>
                         {/*<!-- ! -------------------- Courses Link -------------------- ! -->*/}
-                        <div className="mt-4 space-y-3">
-                            {
-                                courses.map(course => (
-                                    <div key={course.id} className="bg-white dark:bg-dark-890 rounded shadow-sm p-4">
-                                        <Link to={`/courses-page/${course.title}`}
-                                              className="relative text-biscay-700 dark:text-white hover:text-blue-700 dark:hover:text-blue-450 font-Mult-Font-Bold transition-all">
-                                            <span
-                                                className="absolute -right-4 w-1 h-full bg-blue-700 dark:bg-blue-450"></span>
-                                            {course.title}
-                                        </Link>
-                                    </div>
-                                ))
-                            }
-                        </div>
+                        <RelatedContent items={courses} />
                     </div>
                 </div>
             </div>
-
         </section>
     );
 }

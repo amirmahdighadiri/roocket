@@ -2,7 +2,7 @@ import React , {useEffect,useContext} from 'react';
 import DynamicIcon from "../../DynamicIcon/DynamicIcon.jsx";
 import {Link, useLocation,useNavigate} from 'react-router-dom';
 import {useDispatch, useSelector} from "react-redux";
-import {getArticleByTitle} from "../../Redux/Store/Articles.jsx";
+import {getArticleByTitle, getArticlesFromServer} from "../../Redux/Store/Articles.jsx";
 import DOMPurify from "dompurify";
 import TagBox from "../../Components/Tags/TagBox/TagBox.jsx";
 import CommentSection from "../../Components/CommentSection/CommentSection.jsx";
@@ -15,23 +15,28 @@ import savedArticles, {
     toggleArticleSaved
 } from "../../Redux/Store/SavedArticles.jsx";
 import {AppContext} from "../../Context/AppContext.jsx";
+import ContentItem from "../../Components/ContentItem/ContentItem.jsx";
+import {getCoursesFromServer} from "../../Redux/Store/Courses.jsx";
+import RelatedContent from "../../Components/RelatedContent/RelatedContent.jsx";
+import banner1 from "../../assets/images/banner/banner-1.gif";
 
 function ArticlePage() {
     const location = useLocation()
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const URLId = location.pathname.split("/").pop();
-    const {article, articleByTitleLoading, articleByTitleError, articleByTitleHasFetched} = useSelector(state => state.articles)
+    const {articles, articleLoading, articleError, articleHasFetched, article, articleByTitleLoading, articleByTitleError, articleByTitleHasFetched} = useSelector(state => state.articles)
     const {articleComments, articleCommentsLoading, articleCommentsError, articleCommentsHasFetched} = useSelector(state => state.articleComments)
     const {articleIsSaved, articleIsSavedOnServer, articleIsSavedLoading, articleIsSavedError , articleSavedCount ,saveArticleLoading, activeUserId, activeArticleId} = useSelector(state => state.savedArticles)
+    const {courses, courseLoading, courseHasFetched} = useSelector(state => state.courses);
     const {userInfo} = useContext(AppContext)
 
 
     useEffect(() => {
-        if (!articleByTitleLoading && !articleByTitleHasFetched){
+        if (!articleByTitleLoading){
             dispatch(getArticleByTitle(URLId))
         }
-    }, [articleByTitleLoading , articleByTitleHasFetched]);
+    }, [articleByTitleLoading , articleByTitleHasFetched,location]);
 
     useEffect(() => {
         if (!articleCommentsLoading && !articleCommentsHasFetched && article?.id){
@@ -90,6 +95,19 @@ function ArticlePage() {
         activeArticleId,
     ]);
 
+    useEffect(() => {
+        if (!articleLoading && !articleHasFetched){
+            dispatch(getArticlesFromServer())
+        }
+    }, [articleLoading , articleHasFetched])
+
+    useEffect(() => {
+        if (!courseLoading && !courseHasFetched){
+            dispatch(getCoursesFromServer())
+        }
+    }, [courseLoading, courseHasFetched]);
+
+
     const saveArticleHandler = (event) => {
         event.preventDefault();
         if (!userInfo?.sub){
@@ -107,7 +125,7 @@ function ArticlePage() {
             {/*<!-- ! -------------------- Wrapper -------------------- ! -->*/}
             <div className="grid grid-cols-12 gap-6 mt-14 mb-20">
                 {/*<!-- ! -------------------- Right Content -------------------- ! -->*/}
-                <div className="col-span-8 ">
+                <div className="col-span-9">
                     {/*<!-- ! -------------------- Article Content Wrapper -------------------- ! -->*/}
                     <div className="bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8">
                         {/*<!-- ! -------------------- Article Image -------------------- ! -->*/}
@@ -233,7 +251,81 @@ function ArticlePage() {
                     </div>
                 </div>
                 {/*<!-- ! -------------------- Left Wrapper -------------------- ! -->*/}
-                <div className="col-span-4"></div>
+                <div className="col-span-3">
+                    {/*<!-- ! -------------------- Read Btn -------------------- ! -->*/}
+                    <button type="button" className="w-full flex items-center justify-center gap-x-5 text-blue-700 dark:text-blue-450 hover:text-white border border-blue-700 dark:border-blue-450 hover:bg-blue-700 dark:hover:bg-blue-450 transition-all py-4 px-8 rounded-md cursor-pointer">
+                        <span className="text-xl font-YekanBakh-Bold">مطالعه با تمرکز بیشتر</span>
+                        <DynamicIcon name="scan" className="size-6 text-inherit" />
+                    </button>
+                    {/*<!-- ! -------------------- Teacher Wrapper -------------------- ! -->*/}
+                    <div className="flex flex-col bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8 mt-5">
+                        <div className="flex items-start gap-x-5 mb-5">
+                            {/*<!-- ! -------------------- Teacher Image -------------------- ! -->*/}
+                            <div className="">
+                                <Link to="/" className="block size-14 rounded-full overflow-hidden border-2 border-blue-700">
+                                    <img src={article?.teacher?.avatar_url} alt={article?.teacher?.name} className="size-full object-cover"/>
+                                </Link>
+                            </div>
+                            <div className="">
+                                <Link to="/" className="text-gray-800 hover:text-blue-700 dark:hover:text-blue-450 dark:text-white text-2xl transition-all font-YekanBakh-Bold">{article?.teacher?.name}</Link>
+                                <h6 className="text-blue-350 font-YekanBakh-Medium text-sm mt-1">{article?.teacher?.title}</h6>
+                            </div>
+                        </div>
+                        <button type="button" className="h-8 px-6 border border-blue-700 dark:border-blue-450 hover:text-blue-700 dark:hover:text-blue-450 bg-blue-700 dark:bg-blue-450 hover:bg-transparent transition-all text-white rounded text-sm font-YekanBakh-Bold cursor-pointer">دنبال کردن</button>
+                    </div>
+                    {/*<!-- ! -------------------- Last Article Wrapper -------------------- ! -->*/}
+                    <div className="bg-white dark:bg-dark-930 px-5 py-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-5 mt-5">
+                        {/*<!-- ! -------------------- Title -------------------- ! -->*/}
+                        <div className="flex items-start gap-x-2">
+                            <div className="text-biscay-700 dark:text-white mt-1">
+                                <DynamicIcon name="document" className='size-4 text-inherit'/>
+                            </div>
+                            <div className="">
+                                <span className="text-biscay-700 dark:text-white text-lg font-YekanBakh-Bold">۵ مقاله اخیر</span>
+                                <p className="text-xs text-dark-550 dark:text-gray-920 ">۵ مقاله اخیر از این قسمت برای شما در دسترس استاین مطلب را اینجا مشاهده کنید</p>
+                            </div>
+                        </div>
+                        {/*<!-- ! -------------------- Items -------------------- ! -->*/}
+                        <div className="mt-4 space-y-3 mb-8">
+                            {
+                                [...articles].reverse().slice(0,5).map((item) => (
+                                    <ContentItem key={item.id} {...item} />
+                                ))
+                            }
+                        </div>
+                        {/*<!-- ! -------------------- Button -------------------- ! -->*/}
+                        <div className="flex justify-center">
+                            <Link to="/articles" className="px-5 py-3 border border-blue-700 dark:border-blue-450 text-blue-700 dark:text-blue-450 hover:text-white hover:bg-blue-700 dark:hover:bg-blue-450 transition-all font-YekanBakh-Bold text-sm rounded">
+                                مشاهده همه مقالات
+                            </Link>
+                        </div>
+                    </div>
+                    {/*<!-- ! -------------------- Banner Wrapper -------------------- ! -->*/}
+                    <div className="hidden lg:block space-y-4 mb-4">
+                        <div className="w-full border border-primary-gray-185 rounded-lg overflow-hidden">
+                            <Link to="/" className="">
+                                <img src={banner1} alt="" className="w-full h-full object-cover"/>
+                            </Link>
+                        </div>
+                    </div>
+                    {/*<!-- ! -------------------- More Courses Wrapper -------------------- ! -->*/}
+                    <div className="bg-white dark:bg-dark-930 px-5 py-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8 mt-5">
+                        {/*<!-- ! -------------------- Title -------------------- ! -->*/}
+                        <div className="flex items-start gap-x-2">
+                            <div className="text-biscay-700 dark:text-white">
+                                <DynamicIcon name="starDocument" className='size-5 text-inherit'/>
+                            </div>
+                            <div className="">
+                                <span className="text-biscay-700 dark:text-white text-lg font-YekanBakh-Bold">مطالب مرتبط</span>
+                                <p className="text-xs text-dark-550 dark:text-gray-920 ">شما می‌توانید مطالب مرتبط به
+                                    این مطلب را اینجا مشاهده کنید</p>
+                            </div>
+                        </div>
+                        {/*<!-- ! -------------------- Items -------------------- ! -->*/}
+                        <RelatedContent items={courses} />
+                    </div>
+
+                </div>
             </div>
         </section>
     );
