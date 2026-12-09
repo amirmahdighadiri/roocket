@@ -7,7 +7,7 @@ export const getArticlesFromServer = createAsyncThunk(
         const { data, error } = await supabase
             .from("articles")
             .select(` *,
-                teacher:teachers (name)`)
+                teacher:teachers (name , avatar_url)`)
             .order("id", { ascending: true });
 
         if (error) {

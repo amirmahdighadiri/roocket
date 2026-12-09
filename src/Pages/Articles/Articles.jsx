@@ -14,7 +14,7 @@ import ArticleCardSkeleton from "../../Components/Loader/BoxSkeleton/ArticleCard
 
 function Articles(props) {
     const dispatch = useDispatch();
-    const {podcasts, podcastLoading} = useSelector(state => state.podcasts);
+    const {podcasts, podcastsLoading, podcastsError, podcastsHasFetched} = useSelector(state => state.podcasts);
     const {articles, articleLoading, articleError, articleHasFetched} = useSelector(state => state.articles);
 
     useEffect(() => {
@@ -22,6 +22,13 @@ function Articles(props) {
             dispatch(getArticlesFromServer())
         }
     },[articleLoading , articleHasFetched])
+
+    useEffect(() => {
+        if (!podcastsLoading && !podcastsHasFetched){
+            dispatch(getPodcastsFromServer())
+        }
+    },[podcastsLoading , podcastsHasFetched])
+
     useTitle('راکت | مقالات')
 
     return (

@@ -21,6 +21,7 @@ import {getCourseCommentsFromServer} from "../../Redux/Store/Comments.jsx";
 import {addEnrollmentToServer, getEnrollmentsFromServer} from "../../Redux/Store/Enrollments.jsx";
 import CommentSection from "../../Components/CommentSection/CommentSection.jsx";
 import RelatedContent from "../../Components/RelatedContent/RelatedContent.jsx";
+import BannerImage from "../../Components/BannerImage/BannerImage.jsx";
 
 
 function CoursePage() {
@@ -497,16 +498,8 @@ function CoursePage() {
                     </div>
                     {/*<!-- ! -------------------- Banner Wrapper -------------------- ! -->*/}
                     <div className="hidden lg:block space-y-4 mb-4">
-                        <div className="w-full border border-primary-gray-185 rounded-lg overflow-hidden">
-                            <Link to="/" className="">
-                                <img src={banner1} alt="" className="w-full h-full object-cover"/>
-                            </Link>
-                        </div>
-                        <div className="w-full border border-primary-gray-185 rounded-lg overflow-hidden">
-                            <Link to="/" className="">
-                                <img src={laravelBanner} alt="" className="w-full h-full object-cover"/>
-                            </Link>
-                        </div>
+                        <BannerImage img={banner1}/>
+                        <BannerImage img={laravelBanner}/>
                     </div>
                     {/*<!-- ! -------------------- More Courses Wrapper -------------------- ! -->*/}
                     <div className="bg-white dark:bg-dark-930 py-7 px-5 shadow-sm rounded">

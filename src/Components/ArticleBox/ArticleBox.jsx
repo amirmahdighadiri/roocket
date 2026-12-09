@@ -1,7 +1,8 @@
 import React from 'react';
 import {Link} from "react-router-dom";
 
-function ArticleBox({title,title_en,description,image_url,likes,comments_count,author,author_avatar,read_time,category , gridClass}) {
+function ArticleBox({title,title_en,description,image_url,likes,comments_count,read_time,category , gridClass , teacher}) {
+
 
     const categories = {
         freelancing: "فریلنسری",
@@ -32,8 +33,8 @@ function ArticleBox({title,title_en,description,image_url,likes,comments_count,a
                 <div className="flex items-center justify-between mb-4">
                     {/*<!-- ! -------------------- Author Info -------------------- ! -->*/}
                     <div className="flex items-center gap-x-1">
-                        <img src={`/images/team-profile/${author_avatar}`} alt={author_avatar} className="size-6 border-2 border-white rounded-full"/>
-                        <Link to="/" className="text-gray-400 hover:text-gray-800 dark:text-white dark:hover:text-blue-450 font-YekanBakh-Bold text-xs transition-all">{author}</Link>
+                        <img src={teacher.avatar_url} alt={teacher.name} className="size-6 border-2 border-white rounded-full"/>
+                        <Link to="/" className="text-gray-400 hover:text-gray-800 dark:text-white dark:hover:text-blue-450 font-YekanBakh-Bold text-xs transition-all">{teacher.name}</Link>
                     </div>
                     {/*<!-- ! -------------------- Article Category -------------------- ! -->*/}
                     <Link to="/" className="group inline-flex items-center font-Mult-Font-Bold text-xs bg-blue-40 hover:bg-blue-700 dark:bg-blue-700/10 dark:hover:bg-blue-700/10 text-blue-700 hover:text-white dark:text-blue-950 dark:hover:text-white px-2 py-1 transition-all rounded">

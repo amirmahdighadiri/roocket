@@ -19,6 +19,9 @@ import ContentItem from "../../Components/ContentItem/ContentItem.jsx";
 import {getCoursesFromServer} from "../../Redux/Store/Courses.jsx";
 import RelatedContent from "../../Components/RelatedContent/RelatedContent.jsx";
 import banner1 from "../../assets/images/banner/banner-1.gif";
+import BannerImage from "../../Components/BannerImage/BannerImage.jsx";
+import BadgeLoader from "../../Components/Loader/BoxSkeleton/BadgeLoader.jsx";
+import useToggle from "../../Hooks/useToggle/useToggle.jsx";
 
 function ArticlePage() {
     const location = useLocation()
@@ -30,7 +33,7 @@ function ArticlePage() {
     const {articleIsSaved, articleIsSavedOnServer, articleIsSavedLoading, articleIsSavedError , articleSavedCount ,saveArticleLoading, activeUserId, activeArticleId} = useSelector(state => state.savedArticles)
     const {courses, courseLoading, courseHasFetched} = useSelector(state => state.courses);
     const {userInfo} = useContext(AppContext)
-
+    const [isFocusedStudyOpen, toggleFocusedStudyOpen] = useToggle(false);
 
     useEffect(() => {
         if (!articleByTitleLoading){
@@ -107,7 +110,6 @@ function ArticlePage() {
         }
     }, [courseLoading, courseHasFetched]);
 
-
     const saveArticleHandler = (event) => {
         event.preventDefault();
         if (!userInfo?.sub){
@@ -124,13 +126,19 @@ function ArticlePage() {
         <section className="container">
             {/*<!-- ! -------------------- Wrapper -------------------- ! -->*/}
             <div className="grid grid-cols-12 gap-6 mt-14 mb-20">
+                {/*<!-- ! -------------------- Overlay -------------------- ! -->*/}
+                {isFocusedStudyOpen && <div onClick={toggleFocusedStudyOpen} className="fixed inset-0 bg-black/40 z-30"></div>}
                 {/*<!-- ! -------------------- Right Content -------------------- ! -->*/}
-                <div className="col-span-9">
+                <div className={`col-span-9 ${isFocusedStudyOpen && 'absolute left-1/2 -translate-x-1/2 top-30 z-50 container px-0'}`}>
                     {/*<!-- ! -------------------- Article Content Wrapper -------------------- ! -->*/}
                     <div className="bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8">
+                        {/*<!-- ! -------------------- Close Focused Study Btn -------------------- ! -->*/}
+                        <button type="button" onClick={toggleFocusedStudyOpen} className={`${isFocusedStudyOpen ? 'flex' : 'hidden'} w-full justify-center cursor-pointer mb-11 text-gray-300`}>
+                            <DynamicIcon name="squareExpand" className="size-10 text-inherit" />
+                        </button>
                         {/*<!-- ! -------------------- Article Image -------------------- ! -->*/}
-                        <div className="h-113 rounded-xl overflow-hidden mb-8">
-                            <img src={`/images/article/${article?.image_url}.webp`} alt={article?.title} className="object-cover"/>
+                        <div className="w-full h-113 rounded-xl overflow-hidden mb-8">
+                            <img src={`/images/article/${article?.image_url}.webp`} alt={article?.title} className="size-full object-cover"/>
                         </div>
                         {/*<!-- ! -------------------- Article Action Btn -------------------- ! -->*/}
                         <div className="flex items-center justify-between">
@@ -229,7 +237,7 @@ function ArticlePage() {
                         </div>
                     </div>
                     {/*<!-- ! -------------------- Teacher Wrapper -------------------- ! -->*/}
-                    <div className="flex items-start justify-between bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8">
+                    <div className={`${isFocusedStudyOpen ? 'hidden' : 'flex'} items-start justify-between bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8`}>
                         <div className="flex items-center gap-x-8">
                             <div className="">
                                 <Link to="/" className="block size-16 rounded-full overflow-hidden border-3 border-blue-700">
@@ -245,15 +253,15 @@ function ArticlePage() {
                         <button type="button" className="h-8 px-6 border border-blue-700 dark:border-blue-450 text-blue-700 dark:text-blue-450 hover:bg-blue-700 dark:hover:bg-blue-450 transition-all hover:text-white rounded text-sm font-YekanBakh-Bold cursor-pointer">دنبال کردن</button>
                     </div>
                     {/*<!-- ! -------------------- Comments Wrapper -------------------- ! -->*/}
-                    <div className="bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8">
+                    <div className={`${isFocusedStudyOpen ? 'hidden' : 'block'} bg-white dark:bg-dark-930 p-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8`}>
                         {/*<!-- ! -------------------- Comment Wrapper -------------------- ! -->*/}
                         <CommentSection targetId={article?.id} comments={articleComments}/>
                     </div>
                 </div>
                 {/*<!-- ! -------------------- Left Wrapper -------------------- ! -->*/}
-                <div className="col-span-3">
+                <div className={`${isFocusedStudyOpen ? 'hidden' : 'block'} col-span-3`}>
                     {/*<!-- ! -------------------- Read Btn -------------------- ! -->*/}
-                    <button type="button" className="w-full flex items-center justify-center gap-x-5 text-blue-700 dark:text-blue-450 hover:text-white border border-blue-700 dark:border-blue-450 hover:bg-blue-700 dark:hover:bg-blue-450 transition-all py-4 px-8 rounded-md cursor-pointer">
+                    <button type="button" onClick={toggleFocusedStudyOpen} className="w-full flex items-center justify-center gap-x-5 text-blue-700 dark:text-blue-450 hover:text-white border border-blue-700 dark:border-blue-450 hover:bg-blue-700 dark:hover:bg-blue-450 transition-all py-4 px-8 rounded-md cursor-pointer">
                         <span className="text-xl font-YekanBakh-Bold">مطالعه با تمرکز بیشتر</span>
                         <DynamicIcon name="scan" className="size-6 text-inherit" />
                     </button>
@@ -302,11 +310,7 @@ function ArticlePage() {
                     </div>
                     {/*<!-- ! -------------------- Banner Wrapper -------------------- ! -->*/}
                     <div className="hidden lg:block space-y-4 mb-4">
-                        <div className="w-full border border-primary-gray-185 rounded-lg overflow-hidden">
-                            <Link to="/" className="">
-                                <img src={banner1} alt="" className="w-full h-full object-cover"/>
-                            </Link>
-                        </div>
+                        <BannerImage img={banner1}/>
                     </div>
                     {/*<!-- ! -------------------- More Courses Wrapper -------------------- ! -->*/}
                     <div className="bg-white dark:bg-dark-930 px-5 py-8 shadow-sm dark:shadow-whiteShadow rounded-md mb-8 mt-5">
@@ -324,7 +328,6 @@ function ArticlePage() {
                         {/*<!-- ! -------------------- Items -------------------- ! -->*/}
                         <RelatedContent items={courses} />
                     </div>
-
                 </div>
             </div>
         </section>

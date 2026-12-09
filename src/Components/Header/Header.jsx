@@ -515,7 +515,6 @@ function Header(props) {
             </div>
             <div className="hidden dark:block w-full h-screen absolute top-0 right-0 bg-gradient-to-t from-transparent to-[#324456] -z-20"></div>
             <Overlay/>
-            {/*<ConfirmModal isShowModal={isShowModal} logoutHandler={confirmLogoutHandler}/>*/}
         </header>
     );
 }

@@ -800,6 +800,12 @@ const iconsMap = {
             <path d="M12.0767 19.2188H16.9073" stroke="currentColor" strokeWidth="2.4153" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M9.66113 9.5575H19.3223" stroke="currentColor" strokeWidth="2.4153" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
+    ),
+    squareExpand: (
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 20C1 24.0947 1.22071 27.3168 1.78509 29.8563C2.34695 32.3845 3.23603 34.1743 4.53086 35.4691C5.82569 36.764 7.61553 37.6531 10.1437 38.2149C12.6832 38.7793 15.9053 39 20 39C24.0947 39 27.3168 38.7793 29.8563 38.2149C32.3845 37.6531 34.1743 36.764 35.4691 35.4691C36.764 34.1743 37.6531 32.3845 38.2149 29.8563C38.7793 27.3168 39 24.0947 39 20C39 15.9053 38.7793 12.6832 38.2149 10.1437C37.6531 7.61553 36.764 5.82569 35.4691 4.53086C34.1743 3.23603 32.3845 2.34695 29.8563 1.78509C27.3168 1.22071 24.0947 1 20 1C15.9053 1 12.6832 1.22071 10.1437 1.78509C7.61553 2.34695 5.82569 3.23603 4.53086 4.53086C3.23603 5.82569 2.34695 7.61553 1.78509 10.1437C1.22071 12.6832 1 15.9053 1 20Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M25 15L20 20M20 20L15 25M20 20L25 25M20 20L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
     )
 
 }
