@@ -7,7 +7,7 @@ import {commentTypeConfig} from "../../data.jsx"
 
 
 
-function UserDashboardCommentBox({type = "courses",text,created_at,likes, onDelete , commentData}) {
+function UserDashboardCommentBox({type = "courses",id ,text,created_at,likes , commentData , onDelete}) {
     const config = commentTypeConfig[type];
     const navigate = useNavigate();
 
@@ -46,7 +46,7 @@ function UserDashboardCommentBox({type = "courses",text,created_at,likes, onDele
                     <span className="">{likes}</span>
                 </span>
                 <button type="button" onClick={redirectUserHandler} className="flex lg:inline-flex items-center justify-center h-11 text-white bg-blue-700 px-8 rounded-xl border border-blue-700 hover:bg-transparent hover:text-blue-700 transition-all font-YekanBakh-Bold">مشاهده</button>
-                <button type="button" onClick={onDelete} aria-label="حذف دیدگاه" title="حذف دیدگاه" className="p-2.5 rounded-lg text-red-500 bg-red-500/10 transition-all cursor-pointer">
+                <button type="button" onClick={() => onDelete(id)} aria-label="حذف دیدگاه" title="حذف دیدگاه" className="p-2.5 rounded-lg text-red-500 bg-red-500/10 transition-all cursor-pointer">
                     <DynamicIcon name="trash" className="size-5 text-inherit"/>
                 </button>
             </div>

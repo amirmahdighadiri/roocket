@@ -1,14 +1,15 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { supabase } from "../../Lib/supabaseClient";
+import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {supabase} from "../../Lib/supabaseClient";
+// ! -------------------- Get All Comments -------------------- !
 
 export const getArticleCommentsFromServer = createAsyncThunk(
     "articleComments/getArticleCommentsFromServer",
-    async (articleId, { rejectWithValue }) => {
-        const { data, error } = await supabase
+    async (articleId, {rejectWithValue}) => {
+        const {data, error} = await supabase
             .from("article_comments")
             .select("*")
-            .order("created_at", { ascending: true })
-            .order("id", { ascending: true });
+            .order("created_at", {ascending: true})
+            .order("id", {ascending: true});
 
         if (error) {
             return rejectWithValue(error.message);
@@ -18,6 +19,7 @@ export const getArticleCommentsFromServer = createAsyncThunk(
     }
 );
 
+// ! -------------------- Get User Comments -------------------- !
 
 export const getUserArticleCommentsFromServer = createAsyncThunk(
     "articleComments/getUserArticleCommentsFromServer",
@@ -36,6 +38,26 @@ export const getUserArticleCommentsFromServer = createAsyncThunk(
     }
 )
 
+// ! -------------------- Delete Comment -------------------- !
+
+export const deleteArticleCommentFromServer = createAsyncThunk(
+    "articleComments/deleteArticleCommentFromServer",
+    async (commentId, {rejectWithValue}) => {
+        const {data, error} = await supabase
+            .from("article_comments")
+            .delete()
+            .eq("id", commentId)
+            .select("id")
+            .single();
+
+        if (error) {
+            return rejectWithValue(error.message);
+        }
+
+        return data.id;
+    }
+);
+
 const articleCommentsSlice = createSlice({
     name: "articleComments",
     initialState: {
@@ -48,6 +70,9 @@ const articleCommentsSlice = createSlice({
         userArticleCommentsLoading: false,
         userArticleCommentsError: null,
         userArticleCommentsHasFetched: false,
+        // ! -------------------- Delete Comment -------------------- !
+        deleteCommentLoading: false,
+        deleteCommentError: null,
     },
     reducers: {},
     extraReducers: (builder) => {
@@ -84,6 +109,45 @@ const articleCommentsSlice = createSlice({
         builder.addCase(getUserArticleCommentsFromServer.rejected, (state, action) => {
             state.userArticleCommentsLoading = false;
             state.userArticleCommentsError = action.payload || action.error.message;
+        });
+
+        // ! Delete Comment
+
+        builder.addCase(deleteArticleCommentFromServer.pending, (state) => {
+            state.deleteCommentLoading = true;
+            state.deleteCommentError = null;
+        });
+
+        builder.addCase(deleteArticleCommentFromServer.fulfilled, (state, action) => {
+            state.deleteCommentLoading = false;
+            state.deleteCommentError = null;
+
+            const deletedIds = new Set([action.payload]);
+
+            let hasNewDeletedComment = true;
+
+            while (hasNewDeletedComment) {
+                hasNewDeletedComment = false;
+
+                state.userArticleComments.forEach(comment => {
+                    if (
+                        deletedIds.has(comment.parent_id) &&
+                        !deletedIds.has(comment.id)
+                    ) {
+                        deletedIds.add(comment.id);
+                        hasNewDeletedComment = true;
+                    }
+                });
+            }
+
+            state.userArticleComments = state.userArticleComments.filter(
+                comment => !deletedIds.has(comment.id)
+            );
+        });
+
+        builder.addCase(deleteArticleCommentFromServer.rejected, (state, action) => {
+            state.deleteCommentLoading = false;
+            state.deleteCommentError = action.payload;
         });
     },
 });

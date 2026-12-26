@@ -5,11 +5,17 @@ import {Link} from "react-router-dom";
 import Tabs from "../../Tabs/Tabs.jsx";
 import {commentTabs} from "../../../data.jsx";
 import {useDispatch, useSelector} from "react-redux";
-import {getUserCommentsFromServer} from "../../../Redux/Store/Comments.jsx";
+import comments, {deleteCommentFromServer, getUserCommentsFromServer} from "../../../Redux/Store/Comments.jsx";
 import {AppContext} from "../../../Context/AppContext.jsx";
 import UserDashboardCommentBox from "../../CommentBox/UserDashboardCommentBox.jsx";
-import {getUserArticleCommentsFromServer} from "../../../Redux/Store/ArticleComments.jsx";
-import {getUserPodcastCommentsFromServer} from "../../../Redux/Store/PodcastComments.jsx";
+import {
+    deleteArticleCommentFromServer,
+    getUserArticleCommentsFromServer
+} from "../../../Redux/Store/ArticleComments.jsx";
+import {
+    deletePodcastCommentFromServer,
+    getUserPodcastCommentsFromServer
+} from "../../../Redux/Store/PodcastComments.jsx";
 import PaginationBtn from "../../PaginationBtn/PaginationBtn.jsx";
 import UserDashboardCommentBoxSkeleton from "../../Loader/BoxSkeleton/UserDashboardCommentBoxSkeleton.jsx";
 
@@ -20,7 +26,7 @@ function Comments(props) {
     const {userComments, userCommentsLoading, userCommentsError, userCommentsHasFetched} = useSelector(state => state.comments)
     const {userArticleComments, userArticleCommentsLoading, userArticleCommentsError, userArticleCommentsHasFetched} = useSelector(state => state.articleComments)
     const {userPodcastComments, userPodcastCommentsLoading, userPodcastCommentsError, userPodcastCommentsHasFetched} =useSelector(state => state.podcastComments)
-    const {userInfo} = useContext(AppContext)
+    const {userInfo , openConfirmModal,closeConfirmModal} = useContext(AppContext)
     const displayedComments = activeTab.key === 'articles' ? userArticleComments : activeTab.key === 'courses' ? userComments : userPodcastComments;
     const [currentPage, setCurrentPage] = useState(1);
     const coursesPerPage = 4
@@ -45,6 +51,23 @@ function Comments(props) {
         }
     }, [userPodcastCommentsLoading , userPodcastCommentsHasFetched , userInfo?.sub]);
 
+    const deleteCommentHandler = (commentId) => {
+        openConfirmModal({
+            title: "حذف کامنت",
+            message: "آیا از حذف این کامنت و پاسخ‌های آن اطمینان دارید؟",
+            onConfirm: () => {
+                if (activeTab.key === "articles") {
+                    dispatch(deleteArticleCommentFromServer(commentId));
+                } else if (activeTab.key === "podcasts") {
+                    dispatch(deletePodcastCommentFromServer(commentId));
+                } else {
+                    dispatch(deleteCommentFromServer(commentId));
+                }
+                closeConfirmModal()
+            }
+        });
+    };
+
     return (
         <div className="container">
             {/*<!-- ! -------------------- Tabs -------------------- ! -->*/}
@@ -59,7 +82,7 @@ function Comments(props) {
                     <>
                         <div className="grid grid-cols-12 gap-4 my-8 p-8 rounded-xl bg-white dark:bg-dark-body-100">
                             {displayedComments?.slice(startIndex, startIndex + coursesPerPage).map(comment => (
-                                <UserDashboardCommentBox key={comment.id} {...comment} commentData={comment.commentData} type={activeTab.key}/>
+                                <UserDashboardCommentBox key={comment.id} {...comment} commentData={comment.commentData} type={activeTab.key} onDelete={deleteCommentHandler}/>
                             ))}
                         </div>
                         <PaginationBtn pageCount={pageCount} currentPage={currentPage} setCurrentPage={setCurrentPage} />
