@@ -20,7 +20,9 @@ function ConfirmModal() {
     }, [isShowConfirmModal]);
 
     return ReactDOM.createPortal(
-        <div className={`${isShowConfirmModal ? 'block' : 'hidden'} fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-90 max-w-[calc(100%-32px)] rounded-xl bg-white dark:bg-dark-930 shadow-xl border border-gray-200 dark:border-gray-700 p-5 text-biscay-700 dark:text-white transition-all z-50`}>
+
+        <div className={`${isShowConfirmModal ? 'flex' : 'hidden'} fixed inset-0 z-50 items-center justify-center bg-black/40`}>
+            <div className="w-90 max-w-[calc(100%-32px)] rounded-xl bg-white dark:bg-dark-930 shadow-xl border border-gray-200 dark:border-gray-700 p-5 text-biscay-700 dark:text-white">
                 {/*<!-- ! -------------------- Title -------------------- ! -->*/}
                 <p className="text-lg text-center mb-2 font-YekanBakh-Heavy">
                     {confirmModalData?.title}
@@ -40,6 +42,7 @@ function ConfirmModal() {
                     </button>
                 </div>
             </div>
+        </div>
     ,document.getElementById("modal-wrapper"));
 }
 

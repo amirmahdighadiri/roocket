@@ -227,7 +227,6 @@ function DashboardLayout(props) {
                 </section>
             </div>
             <Overlay />
-
         </section>
     );
 }
